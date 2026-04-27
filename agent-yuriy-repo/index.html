@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Yuriy Deyneka</title>
+<meta name="description" content="Yuriy Deyneka — Principal IT Network Design at AT&T. AI agents, autonomous systems, and quantitative crypto trading." />
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-elev: #141414;
+    --bg-input: #1a1a1a;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f4f4f5;
+    --text-dim: #b4b4b8;
+    --text-faint: #8a8a8e;
+    --accent: #00A8E0;
+    --accent-hover: #0090c2;
+    --teal: #5dcaa5;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --serif: "Tiempos Headline", "Charter", "Iowan Old Style", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 18px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 50;
+    background: linear-gradient(to bottom, var(--bg) 60%, transparent);
+  }
+  .topbar-center {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .social-link {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .social-link:hover {
+    color: var(--accent);
+    background: rgba(0, 168, 224, 0.08);
+    border-color: rgba(0, 168, 224, 0.25);
+  }
+  .social-link svg {
+    width: 16px;
+    height: 16px;
+  }
+  .brand {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand .logo {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 11px;
+    color: #fff;
+    font-family: var(--sans);
+  }
+  .toggle {
+    display: flex;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px;
+    gap: 2px;
+  }
+  .toggle button {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    padding: 7px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: all 0.18s;
+    font-weight: 500;
+  }
+  .toggle button:hover { color: var(--text); }
+  .toggle button.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .chat-view {
+    height: 100vh;
+    flex-direction: column;
+    padding-top: 64px;
+  }
+  .chat-view.active { display: flex; }
+
+  .chat-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-y: auto;
+  }
+
+  .greeting {
+    max-width: 720px;
+    width: 100%;
+    text-align: center;
+    margin: auto 0;
+    transition: all 0.4s ease;
+  }
+  .greeting.compact {
+    transform: scale(0.6);
+    opacity: 0;
+    height: 0;
+    margin: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .greeting-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+    font-size: 22px;
+    font-weight: 600;
+    color: white;
+  }
+  .greeting h1 {
+    font-family: var(--serif);
+    font-size: 42px;
+    font-weight: 400;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+  .greeting h1 .accent { color: var(--accent); }
+  .greeting p {
+    color: var(--text-dim);
+    font-size: 16px;
+    margin-bottom: 36px;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .thread {
+    width: 100%;
+    max-width: 720px;
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+    padding: 32px 0;
+  }
+  .thread.active { display: flex; }
+
+  .msg {
+    display: flex;
+    gap: 14px;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg-avatar {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .msg.user .msg-avatar {
+    background: var(--bg-elev);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  .msg.bot .msg-avatar {
+    background: var(--accent);
+    color: white;
+  }
+  .msg-content {
+    flex: 1;
+    min-width: 0;
+    padding-top: 4px;
+  }
+  .msg-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .msg-bubble {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+  .msg-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .src-pill {
+    background: rgba(0, 168, 224, 0.12);
+    border: 1px solid rgba(0, 168, 224, 0.3);
+    color: #7dd3f0;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-family: var(--mono);
+  }
+  .followups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .followup-chip {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+    padding: 7px 12px;
+    border-radius: 100px;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.15s;
+    text-align: left;
+  }
+  .followup-chip:hover {
+    border-color: var(--accent);
+    color: var(--text);
+    background: rgba(0, 168, 224, 0.08);
+  }
+  .typing {
+    display: inline-flex;
+    gap: 4px;
+    padding: 8px 0;
+  }
+  .typing span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-faint);
+    animation: bounce 1.4s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+  .caret {
+    display: inline-block;
+    width: 7px;
+    height: 16px;
+    background: var(--accent);
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    animation: blink 1s steps(2) infinite;
+    border-radius: 1px;
+  }
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  .composer-wrap {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px 28px;
+  }
+  .composer {
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    transition: border-color 0.18s;
+  }
+  .composer:focus-within { border-color: var(--accent); }
+  .composer-input-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .composer textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+    max-height: 200px;
+    padding: 4px 0;
+  }
+  .composer textarea::placeholder { color: var(--text-faint); }
+  .composer .send-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--accent);
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .composer .send-btn:hover:not(:disabled) { background: var(--accent-hover); }
+  .composer .send-btn:disabled {
+    background: var(--bg-elev);
+    color: var(--text-faint);
+    cursor: not-allowed;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .chip {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 9px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.15s;
+  }
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--text);
+    background: rgba(0, 168, 224, 0.08);
+  }
+
+  .resume-view { padding: 88px 24px 64px; }
+  .resume-container {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .resume-header {
+    margin-bottom: 48px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .resume-header h1 {
+    font-family: var(--serif);
+    font-size: 44px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+  .resume-header .role {
+    color: var(--text-dim);
+    font-size: 17px;
+    margin-bottom: 18px;
+  }
+  .resume-header .meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text-faint);
+    font-family: var(--mono);
+  }
+  .resume-header .meta a {
+    color: var(--text-faint);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .resume-header .meta a:hover { color: var(--accent); }
+
+  .section-block { margin-bottom: 44px; }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .domain-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .domain {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .domain h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .domain p {
+    color: var(--text-dim);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .job {
+    padding: 22px 0;
+    border-top: 1px solid var(--border);
+  }
+  .job:first-child { border-top: none; padding-top: 0; }
+  .job-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .job-title {
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .job-company { color: var(--accent); }
+  .job-date {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+  .job-loc {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  .job-bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    list-style: none;
+  }
+  .job-bullets li {
+    color: var(--text-dim);
+    font-size: 14px;
+    padding-left: 16px;
+    position: relative;
+  }
+  .job-bullets li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 9px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .metric { color: var(--text); font-weight: 500; }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .skill-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .skill-card h3 {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .skill-tag {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--bg-input);
+    color: var(--text-dim);
+    padding: 4px 9px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+  }
+
+  .resume-footer {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--text-faint);
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+
+  @media (max-width: 720px) {
+    .topbar { padding: 14px 14px; gap: 8px; }
+    .brand span:not(.logo) { display: none; }
+    .topbar-center { gap: 2px; }
+    .social-link { width: 32px; height: 32px; }
+    .toggle button { padding: 7px 12px; font-size: 12px; }
+    .greeting h1 { font-size: 30px; }
+    .greeting-icon { width: 48px; height: 48px; font-size: 18px; margin-bottom: 22px; }
+    .resume-header h1 { font-size: 32px; }
+    .domain-grid { grid-template-columns: 1fr; }
+    .resume-view { padding: 80px 20px 48px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="#" class="brand" data-view="chat">
+    <span class="logo">YD</span>
+    <span>yuriy.deyneka</span>
+  </a>
+  <div class="topbar-center">
+    <a href="mailto:ztzmarketing@gmail.com" class="social-link" aria-label="Email" title="Email">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+    </a>
+    <a href="https://t.me/PlatoAlgorithm" target="_blank" rel="noopener" class="social-link" aria-label="Telegram" title="Telegram">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+    </a>
+    <a href="https://x.com/YDeyneka_1" target="_blank" rel="noopener" class="social-link" aria-label="X / Twitter" title="X / Twitter">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <a href="https://www.linkedin.com/in/yuriy-deyneka-732833224/" target="_blank" rel="noopener" class="social-link" aria-label="LinkedIn" title="LinkedIn">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+    </a>
+  </div>
+  <div class="toggle">
+    <button data-view="chat" class="active">Agent</button>
+    <button data-view="resume">Resume</button>
+  </div>
+</div>
+
+<div class="view chat-view active" id="view-chat">
+  <div class="chat-stage" id="stage">
+    <div class="greeting" id="greeting">
+      <div class="greeting-icon">YD</div>
+      <h1>Hello, I'm <span class="accent">Agent Yuriy</span>.<br />Ask me any questions.</h1>
+      <p>I'm a client-side RAG agent running entirely in your browser. Ask about my AT&amp;T work, AI agents, RAG pipelines, Hyperliquid trading, La Vixa, or anything from my background.</p>
+      <div class="chips" id="chips">
+        <button class="chip" data-q="What's your experience with Hyperliquid?">Hyperliquid?</button>
+        <button class="chip" data-q="Tell me about the autonomous RAG pipeline you built at AT&T">RAG at AT&amp;T?</button>
+        <button class="chip" data-q="What AI agent frameworks have you used?">AI agents?</button>
+        <button class="chip" data-q="What's La Vixa?">La Vixa?</button>
+        <button class="chip" data-q="What programming languages do you know?">Languages?</button>
+      </div>
+    </div>
+    <div class="thread" id="thread"></div>
+  </div>
+
+  <div class="composer-wrap">
+    <div class="composer">
+      <form id="form" class="composer-input-row">
+        <textarea id="input" placeholder="Ask Agent Yuriy anything…" rows="1" autocomplete="off"></textarea>
+        <button type="submit" class="send-btn" id="send" aria-label="Send">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="view resume-view" id="view-resume">
+  <div class="resume-container">
+    <header class="resume-header">
+      <h1>Yuriy Deyneka</h1>
+      <div class="role">Principal IT Network Design — Senior Cybersecurity at AT&amp;T. Building autonomous systems at the intersection of AI, security &amp; finance.</div>
+      <div class="meta">
+        <span>📍 Hazlet, NJ</span>
+        <a href="mailto:ztzmarketing@gmail.com">ztzmarketing@gmail.com</a>
+        <a href="https://www.linkedin.com/in/yuriy-deyneka-732833224/" target="_blank" rel="noopener">linkedin/yuriy-deyneka</a>
+        <a href="https://t.me/PlatoAlgorithm" target="_blank" rel="noopener">t.me/PlatoAlgorithm</a>
+        <a href="https://x.com/YDeyneka_1" target="_blank" rel="noopener">x.com/YDeyneka_1</a>
+      </div>
+    </header>
+
+    <section class="section-block">
+      <div class="section-label">Domains</div>
+      <div class="domain-grid">
+        <div class="domain">
+          <h3>AI &amp; Autonomous Systems</h3>
+          <p>Agentic workflows with Claude Code &amp; OpenClaw. Multi-model orchestration, low-code automation via n8n + Cursor, vibe-to-prototype velocity.</p>
+        </div>
+        <div class="domain">
+          <h3>Cybersecurity &amp; IT Architecture</h3>
+          <p>Zero Trust security on telecom-scale infrastructure. Automated threat detection, incident response, 99.9% uptime on secured services.</p>
+        </div>
+        <div class="domain">
+          <h3>Quantitative Finance &amp; Crypto</h3>
+          <p>Algorithmic trading bots for Hyperliquid &amp; Polymarket. RSI/ATR-driven entry-exit logic, real-time price action and arbitrage scripting.</p>
+        </div>
+        <div class="domain">
+          <h3>PropTech &amp; Product</h3>
+          <p>Licensed NJ Realtor turned PropTech builder. End-to-end product design on La Vixa under Summitseller Solutions.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-label">Experience</div>
+      <div class="job">
+        <div class="job-head">
+          <div class="job-title">Principal IT Network Design — Senior Cybersecurity <span class="job-company">@ AT&amp;T</span></div>
+          <div class="job-date">Jul 2024 — Present</div>
+        </div>
+        <div class="job-loc">Middletown, NJ</div>
+        <ul class="job-bullets">
+          <li>Engineered automated system infrastructures lifting lab operational efficiency by <span class="metric">17%</span> and saving <span class="metric">$250K annually</span>.</li>
+          <li>Central point of contact across teams to resolve complex operational issues — <span class="metric">67% reduction</span> in company-wide vulnerabilities and <span class="metric">$1.1M+ saved</span> through proactive remediation.</li>
+          <li>Q3 Excellence Award recipient. Led Northbound API issues and cloud issue remediation, lifting SLA compliance by <span class="metric">9%</span> via optimized triage.</li>
+          <li>Implemented Kubernetes-based cloud optimization with developer relations and leadership.</li>
+        </ul>
+      </div>
+      <div class="job">
+        <div class="job-head">
+          <div class="job-title">Network Analytics Engineer <span class="job-company">@ AT&amp;T</span></div>
+          <div class="job-date">Mar 2022 — Jun 2023</div>
+        </div>
+        <div class="job-loc">Remote, NJ</div>
+        <ul class="job-bullets">
+          <li>Architected an autonomous RAG pipeline using Python and Azure, reducing manual data retrieval time by <span class="metric">8%</span> and enabling self-correcting CI/CD workflows.</li>
+          <li>Owned Darkstar Azure workload — kept servers running and configuration management compliant.</li>
+          <li>Built backtesting scripts on GPU servers — <span class="metric">16% lower</span> compute cost and <span class="metric">24% faster</span> data processing.</li>
+          <li>Contributed to Kubernetes cloud optimization with developer relations.</li>
+        </ul>
+      </div>
+      <div class="job">
+        <div class="job-head">
+          <div class="job-title">AI Programming Nanodegree <span class="job-company">@ Udacity</span></div>
+          <div class="job-date">Jun — Sep 2024</div>
+        </div>
+        <div class="job-loc">Remote, NJ</div>
+        <ul class="job-bullets">
+          <li>Built a deep-learning image classifier identifying 102 flower species with a CNN.</li>
+          <li>Exported the trained model into a CLI app — end-to-end deployment of AI into a real user-facing tool.</li>
+          <li>Tuned hyperparameters on Google Colab Tesla K80s to <span class="metric">86% test accuracy</span>.</li>
+        </ul>
+      </div>
+      <div class="job">
+        <div class="job-head">
+          <div class="job-title">Realtor <span class="job-company">@ New and Modern Realty</span></div>
+          <div class="job-date">May 2019 — Jan 2022</div>
+        </div>
+        <div class="job-loc">Clark, NJ</div>
+        <ul class="job-bullets">
+          <li>Managed end-to-end property deals exceeding <span class="metric">$1M</span> in the first year.</li>
+          <li>Negotiated deals to an average <span class="metric">8% lower cost</span> for clients via vendor management.</li>
+          <li>Domain foundation for current PropTech and AVM work.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-label">Stack</div>
+      <div class="skills-grid">
+        <div class="skill-card">
+          <h3>Languages</h3>
+          <div class="skill-tags">
+            <span class="skill-tag">Python</span>
+            <span class="skill-tag">TypeScript</span>
+            <span class="skill-tag">JavaScript</span>
+            <span class="skill-tag">Java</span>
+            <span class="skill-tag">Rust</span>
+            <span class="skill-tag">CSS</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <h3>Cloud &amp; Data</h3>
+          <div class="skill-tags">
+            <span class="skill-tag">Azure</span>
+            <span class="skill-tag">Kubernetes</span>
+            <span class="skill-tag">Databricks</span>
+            <span class="skill-tag">SQL</span>
+            <span class="skill-tag">Power BI</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <h3>AI / Agents</h3>
+          <div class="skill-tags">
+            <span class="skill-tag">Claude Code</span>
+            <span class="skill-tag">OpenClaw</span>
+            <span class="skill-tag">n8n</span>
+            <span class="skill-tag">Cursor</span>
+            <span class="skill-tag">RAG</span>
+            <span class="skill-tag">PyTorch / CNNs</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <h3>Trading &amp; Quant</h3>
+          <div class="skill-tags">
+            <span class="skill-tag">Hyperliquid</span>
+            <span class="skill-tag">Polymarket</span>
+            <span class="skill-tag">RSI / ATR</span>
+            <span class="skill-tag">Backtesting</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <h3>Certifications</h3>
+          <div class="skill-tags">
+            <span class="skill-tag">eCornell Eng. Leadership</span>
+            <span class="skill-tag">Google Prompt Eng.</span>
+            <span class="skill-tag">SAFe Agile</span>
+            <span class="skill-tag">Azure AZ-104</span>
+            <span class="skill-tag">NJ Real Estate License</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <h3>Education</h3>
+          <div class="skill-tags">
+            <span class="skill-tag">B.S. Computer Engineering — TCNJ '18</span>
+            <span class="skill-tag">Udacity AI Programming '24</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="resume-footer">
+      Built with Transformers.js · Single HTML file · Client-side RAG
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  const KB = [
+    { id: "att-current", topic: "AT&T Principal IT Network Design", date: "Jul 2024 - Present",
+      text: "At AT&T (Middletown, NJ) Yuriy is Principal IT Network Design - Senior Cybersecurity since July 2024. He engineered automated system infrastructures that increased lab operational efficiency by 17% and saved $250K annually. He acted as central point of contact across internal teams to resolve complex operational issues, reducing company-wide vulnerabilities by 67% and saving over $1.1M through proactive problem-solving. He won the Q3 Excellence Award for transitioning to lead Northbound API issues and cloud issue remediation, improving SLA compliance by 9%. He collaborates with developer relations and leadership on Kubernetes cloud optimization strategies." },
+    { id: "att-prior", topic: "AT&T Network Analytics Engineer", date: "Mar 2022 - Jun 2023",
+      text: "From March 2022 to June 2023, Yuriy was a Network Analytics Engineer at AT&T (Remote, NJ). He architected an autonomous RAG (retrieval-augmented generation) pipeline using Python and Azure, reducing manual data retrieval time by 8% and enabling self-correcting CI/CD workflows. He maintained the Darkstar Azure workload, keeping servers running and configuration management compliant. He developed Python backtesting scripts on GPU servers that achieved 16% reduction in computation costs and 24% faster data processing. He worked with the developer relations team on Kubernetes cloud optimization." },
+    { id: "rag-pipeline-detail", topic: "Autonomous RAG pipeline at AT&T",
+      text: "The autonomous RAG pipeline Yuriy built at AT&T was a Python and Azure-based system that automated data retrieval and enabled self-correcting CI/CD workflows. It reduced manual data retrieval time by 8%. This is foundational to his current AI agent work — the same retrieval and self-correction patterns now power his agentic workflows on macOS using Claude Code and OpenClaw." },
+    { id: "udacity", topic: "Udacity AI Programming Nanodegree", date: "Jun-Sep 2024",
+      text: "Yuriy completed the Udacity AI Programming in Python Nanodegree from June to September 2024. He developed a deep learning image classifier using a convolutional neural network (CNN) to identify 102 species of flowers from a labeled image dataset. He exported the trained model into a command-line application for classifying new images, demonstrating end-to-end deployment of AI into user-facing applications. He prepared structured training datasets with train/validate/test splits and JSON class-to-label mappings. He used GPU acceleration on Google Colab with Tesla K80s, tuning hyperparameters like learning rate, dropout, and epochs to reach 86% test accuracy." },
+    { id: "realtor", topic: "Realtor at New and Modern Realty", date: "May 2019 - Jan 2022",
+      text: "Yuriy was a Realtor at New and Modern Realty in Clark, NJ from May 2019 to January 2022. He managed end-to-end property deals exceeding $1M in the first year, including calendar management, contract preparation, and facilities coordination. He negotiated property deals achieving an average 8% lower cost for clients through external vendor management. This real estate background feeds his current PropTech and automated valuation model work." },
+    { id: "education", topic: "Education",
+      text: "Yuriy holds a Bachelor of Science in Computer Engineering from The College of New Jersey (Trenton, NJ), graduated May 2018. He also completed a Nanodegree in AI Programming in Python from Udacity in 2024." },
+    { id: "certifications", topic: "Certifications",
+      text: "Yuriy holds these certifications: eCornell University Engineering Leadership, Google Prompt Engineering, Scaled Agile SAFe certification, and Microsoft Azure AZ-104. He is also a licensed New Jersey Real Estate Agent." },
+    { id: "languages-prog", topic: "Programming languages",
+      text: "Yuriy programs in Python, TypeScript, JavaScript, Java, Rust, and CSS. Python is his primary language for ML and automation work. TypeScript is for product and frontend. Rust comes out for latency-sensitive work. He's also fluent in English, Ukrainian, and intermediate Russian." },
+    { id: "applications", topic: "Tools and applications",
+      text: "Yuriy works with Azure, SQL, Slack, Databricks, Power BI, and GitHub. For AI agents he uses Claude Code, OpenClaw, n8n, and Cursor. For trading he uses Hyperliquid and Polymarket APIs." },
+    { id: "agentic", topic: "AI agents and autonomous systems",
+      text: "Yuriy architects and deploys autonomous agent frameworks. He uses OpenClaw and Claude Code to build local agentic workflows on macOS, optimized for low-latency task execution and multi-model orchestration. He's particularly focused on chaining agents across heterogeneous APIs and keeping inference local where possible." },
+    { id: "lavixa", topic: "La Vixa — AI diagnostic engine",
+      text: "La Vixa is an AI-powered diagnostic engine for home repairs that Yuriy spearheaded — both architectural design and branding. He moved it from conceptual 'vibe coding' to a functional software prototype. La Vixa is part of his broader work under Summitseller Solutions LLC, where he combines real estate domain knowledge with AI to attack PropTech problems." },
+    { id: "n8n-cursor", topic: "Low-code automation with n8n and Cursor",
+      text: "Yuriy develops complex backend workflows using n8n and Cursor to integrate disparate APIs. This significantly reduces time-to-market for MVP deployments under Summitseller Solutions LLC. The n8n + Cursor pairing is his go-to for moving fast on prototypes that need real backend logic without spinning up full infrastructure." },
+    { id: "summitseller", topic: "Summitseller Solutions LLC",
+      text: "Summitseller Solutions LLC is Yuriy's company. Under it he builds AI-powered products spanning PropTech (La Vixa), low-code automation, and crypto trading systems. It's the umbrella for his independent product work outside AT&T." },
+    { id: "cybersecurity-arch", topic: "Cybersecurity and IT architecture at AT&T",
+      text: "In his current AT&T role Yuriy does Principal Solutions Architecture — designing scalable IT infrastructures that balance high-availability requirements with rigorous Zero Trust security models. He implements enterprise-grade security protocols for large-scale telecommunications data, focusing on automated threat detection and incident response. He acts as a bridge between computer engineering principles and business-critical cybersecurity needs, ensuring 99.9% uptime for secured services." },
+    { id: "hyperliquid", topic: "Hyperliquid algorithmic trading",
+      text: "Yuriy engineered and backtested automated trading bots for Hyperliquid (the perpetuals DEX). He uses technical indicators including RSI (Relative Strength Index) and ATR (Average True Range) to capture market inefficiencies. He's developed scripts to monitor cryptocurrency price action in real time, optimizing entry/exit logic for arbitrage opportunities." },
+    { id: "polymarket", topic: "Polymarket prediction trading",
+      text: "Yuriy has engineered automated trading bots for Polymarket, the prediction market platform. He develops scripts to monitor prediction market sentiment and price action, optimizing entry/exit logic for arbitrage opportunities between related markets. The same RSI/ATR-driven framework he uses on Hyperliquid extends to Polymarket where applicable." },
+    { id: "quant-general", topic: "Quantitative finance and crypto trading",
+      text: "Yuriy's quant work focuses on algorithmic trading systems for crypto and prediction markets. He builds and backtests automated bots, uses technical indicators like RSI and ATR, and writes real-time monitoring scripts for both crypto price action and prediction market sentiment. The goal is capturing market inefficiencies and arbitrage opportunities." },
+    { id: "proptech", topic: "PropTech and automated valuation",
+      text: "Yuriy combines his licensed New Jersey Real Estate Agent background with technical work on PropTech and automated valuation models (AVMs). La Vixa is the flagship product of this dual-domain expertise — using AI to diagnose home repair issues, blending real estate domain knowledge with ML." },
+    { id: "kubernetes", topic: "Kubernetes and cloud optimization",
+      text: "Yuriy has worked extensively with Kubernetes for cloud optimization at AT&T across both his current and prior roles. The work focuses on resource allocation efficiency — reducing infrastructure spend while maintaining service reliability." },
+    { id: "azure-work", topic: "Azure cloud platform",
+      text: "Yuriy holds the Microsoft Azure AZ-104 certification and works on Azure across multiple AT&T projects. He maintained the Darkstar Azure workload as Network Analytics Engineer and uses Azure as a core platform for the autonomous RAG pipeline he architected." },
+    { id: "leadership", topic: "Leadership and cross-functional work",
+      text: "Yuriy holds eCornell Engineering Leadership and SAFe Agile certifications. At AT&T he acts as central point of contact across internal teams for complex operational issues. He's a Q3 Excellence Award recipient. He participates in AT&T TDP activities and NE Quarterly Meetings, including the Patent Challenge and Software Symposium." },
+    { id: "contact", topic: "Contact",
+      text: "Yuriy is based in Hazlet, New Jersey. Email: ztzmarketing@gmail.com. LinkedIn: linkedin.com/in/yuriy-deyneka-732833224. Telegram: t.me/PlatoAlgorithm. X (Twitter): x.com/YDeyneka_1. He is open to senior IC and architect roles." },
+    { id: "real-estate-license", topic: "NJ Real Estate License",
+      text: "Yuriy is a licensed New Jersey Real Estate Agent. He spent May 2019 - January 2022 actively working as a realtor at New and Modern Realty in Clark, NJ. He maintains the license and applies the domain knowledge to PropTech work, including La Vixa and automated valuation models." },
+    { id: "backtesting", topic: "Backtesting and GPU compute",
+      text: "Yuriy developed Python backtesting scripts on GPU servers at AT&T that achieved 16% reduction in computation costs and 24% faster data processing. The same backtesting discipline now applies to his crypto trading bots — RSI and ATR strategies on Hyperliquid and Polymarket are validated against historical data before going live." }
+  ];
+
+  // Follow-up suggestions keyed by the top-retrieved chunk id.
+  // Each entry is a small set of natural follow-on questions a recruiter
+  // might ask after seeing the answer for that chunk.
+  const FOLLOWUPS = {
+    "att-current": ["What was the Q3 Excellence Award for?", "How did you cut vulnerabilities by 67%?", "What does your day-to-day look like?"],
+    "att-prior": ["Tell me more about that RAG pipeline", "What did the GPU backtesting work?", "What's Darkstar?"],
+    "rag-pipeline-detail": ["How does that connect to your current agent work?", "Why Python and Azure?", "What does 'self-correcting CI/CD' mean here?"],
+    "udacity": ["What other ML projects have you done?", "Why flowers as the dataset?", "What's your take on CNNs in 2026?"],
+    "realtor": ["How does real estate feed into La Vixa?", "Are you still licensed?", "Why the pivot from real estate to AI?"],
+    "education": ["What did you study at TCNJ?", "Why Udacity for the AI nanodegree?", "Any plans for graduate work?"],
+    "certifications": ["Which cert was most valuable?", "What's the SAFe Agile experience like?", "How recent is the Azure AZ-104?"],
+    "languages-prog": ["When do you reach for Rust?", "Favorite language for ML work?", "Any TypeScript projects you're proud of?"],
+    "applications": ["How do you use n8n in practice?", "What's your Cursor workflow?", "Databricks vs Azure-native?"],
+    "agentic": ["What's OpenClaw?", "Have you tried multi-agent systems?", "What's your take on Claude Code?"],
+    "lavixa": ["What stack does La Vixa run on?", "How does the diagnostic engine work?", "What's the go-to-market plan?"],
+    "n8n-cursor": ["Show me an n8n workflow you've built", "Cursor or Claude Code?", "What APIs do you integrate most?"],
+    "summitseller": ["What products are under Summitseller?", "How do you balance it with AT&T?", "What's the long-term vision?"],
+    "cybersecurity-arch": ["What's your Zero Trust approach?", "How do you handle incident response?", "What threat models do you focus on?"],
+    "hyperliquid": ["Walk me through your RSI strategy", "How do you handle slippage?", "What's your win rate?"],
+    "polymarket": ["Which markets do you focus on?", "How do you pick edge?", "Any wins from the 2024 election cycle?"],
+    "quant-general": ["What's your backtesting framework?", "How do you size positions?", "Hyperliquid vs Polymarket — which has more edge?"],
+    "proptech": ["How does AI improve AVMs?", "What data sources do you use?", "Tell me about La Vixa specifically"],
+    "kubernetes": ["What scale are we talking?", "Any war stories?", "Helm or raw manifests?"],
+    "azure-work": ["Why Azure over AWS at AT&T?", "Favorite Azure service?", "What's the AZ-104 actually test?"],
+    "leadership": ["What was the Q3 Excellence Award for?", "What's the Patent Challenge?", "How do you do cross-team work?"],
+    "contact": ["What roles are you open to?", "Are you remote-only?", "Best way to reach you?"],
+    "real-estate-license": ["Are you still actively selling?", "How does this help with La Vixa?", "Why keep the license?"],
+    "backtesting": ["What indicators do you trust most?", "How long are your backtest windows?", "Live vs paper trading?"]
+  };
+  const FOLLOWUPS_DEFAULT = [
+    "Tell me about your AT&T work",
+    "What's La Vixa?",
+    "What's your trading strategy?",
+    "What AI agents have you built?"
+  ];
+
+  const greetingEl = document.getElementById("greeting");
+  const threadEl = document.getElementById("thread");
+  const chipsEl = document.getElementById("chips");
+  const formEl = document.getElementById("form");
+  const inputEl = document.getElementById("input");
+  const sendEl = document.getElementById("send");
+  const statusEl = null;
+  const statusTextEl = null;
+  const stageEl = document.getElementById("stage");
+
+  let embedder = null;
+  let kbEmbeddings = null;
+  let hasMessages = false;
+
+  document.querySelectorAll("[data-view]").forEach(el => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      const view = el.dataset.view;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + view).classList.add("active");
+      document.querySelectorAll(".toggle button").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+      window.scrollTo(0, 0);
+    });
+  });
+
+  function setStatus(text, isReady) {
+    // status indicator removed from UI; keep function as no-op
+  }
+
+  function addMsg(text, who, sources, followups) {
+    if (!hasMessages) {
+      greetingEl.classList.add("compact");
+      threadEl.classList.add("active");
+      stageEl.style.justifyContent = "flex-start";
+      hasMessages = true;
+    }
+    const wrap = document.createElement("div");
+    wrap.className = "msg " + who;
+
+    const avatar = document.createElement("div");
+    avatar.className = "msg-avatar";
+    avatar.textContent = who === "user" ? "You" : "YD";
+    wrap.appendChild(avatar);
+
+    const content = document.createElement("div");
+    content.className = "msg-content";
+
+    const name = document.createElement("div");
+    name.className = "msg-name";
+    name.textContent = who === "user" ? "You" : "Agent Yuriy";
+    content.appendChild(name);
+
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
+    if (text === "__typing__") {
+      bubble.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+    } else {
+      bubble.textContent = text;
+    }
+    content.appendChild(bubble);
+
+    if (sources && sources.length) {
+      const srcWrap = document.createElement("div");
+      srcWrap.className = "msg-sources";
+      sources.forEach(s => {
+        const pill = document.createElement("span");
+        pill.className = "src-pill";
+        pill.textContent = s;
+        srcWrap.appendChild(pill);
+      });
+      content.appendChild(srcWrap);
+    }
+
+    if (followups && followups.length) {
+      const fuWrap = document.createElement("div");
+      fuWrap.className = "followups";
+      followups.forEach(q => {
+        const btn = document.createElement("button");
+        btn.className = "followup-chip";
+        btn.textContent = q;
+        btn.addEventListener("click", () => ask(q));
+        fuWrap.appendChild(btn);
+      });
+      content.appendChild(fuWrap);
+    }
+
+    wrap.appendChild(content);
+    threadEl.appendChild(wrap);
+    setTimeout(() => { stageEl.scrollTop = stageEl.scrollHeight; }, 50);
+    return wrap;
+  }
+
+  function cosineSim(a, b) {
+    let dot = 0, na = 0, nb = 0;
+    for (let i = 0; i < a.length; i++) {
+      dot += a[i] * b[i];
+      na += a[i] * a[i];
+      nb += b[i] * b[i];
+    }
+    return dot / (Math.sqrt(na) * Math.sqrt(nb) + 1e-8);
+  }
+
+  function tokenize(s) {
+    return s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+  }
+  function bowVec(s, vocab) {
+    const v = new Array(vocab.length).fill(0);
+    const toks = tokenize(s);
+    for (const t of toks) {
+      const i = vocab.indexOf(t);
+      if (i >= 0) v[i] += 1;
+    }
+    const norm = Math.sqrt(v.reduce((a, x) => a + x*x, 0)) || 1;
+    return v.map(x => x / norm);
+  }
+  let vocab = [];
+  let kbBow = [];
+  function buildBow() {
+    const vset = new Set();
+    KB.forEach(k => tokenize(k.text + " " + k.topic).forEach(t => vset.add(t)));
+    vocab = Array.from(vset);
+    kbBow = KB.map(k => bowVec(k.text + " " + k.topic, vocab));
+  }
+  buildBow();
+
+  async function embedQuery(q) {
+    if (embedder) {
+      const out = await embedder(q, { pooling: "mean", normalize: true });
+      return Array.from(out.data);
+    }
+    return bowVec(q, vocab);
+  }
+
+  function retrieve(qVec, k = 4) {
+    const source = embedder && kbEmbeddings ? kbEmbeddings : kbBow;
+    const scores = source.map((v, i) => ({ i, score: cosineSim(qVec, v) }));
+    scores.sort((a, b) => b.score - a.score);
+    return scores.slice(0, k).map(s => ({ ...KB[s.i], score: s.score }));
+  }
+
+  function synthesize(query, hits) {
+    const top = hits[0];
+    const TOP_THRESHOLD = embedder ? 0.35 : 0.08;
+    const SECONDARY_THRESHOLD = embedder ? 0.28 : 0.05;
+
+    if (!top || top.score < TOP_THRESHOLD) {
+      return {
+        text: "I don't have a clean answer for that in my resume. Try asking about my AT&T work, AI agents, RAG, Hyperliquid/Polymarket trading, La Vixa, or my Python/Rust/TypeScript stack.",
+        sources: [],
+        followups: FOLLOWUPS_DEFAULT
+      };
+    }
+
+    const useSecondary = hits[1] && hits[1].score >= SECONDARY_THRESHOLD && hits[1].id !== top.id;
+
+    const openers = ["", "Quick answer — ", "Short version: ", "Here's the relevant slice: "];
+    const opener = openers[Math.floor(Math.random() * openers.length)];
+
+    const toFirstPerson = (s) =>
+      s
+        .replace(/\bYuriy is\b/g, "I am")
+        .replace(/\bYuriy was\b/g, "I was")
+        .replace(/\bYuriy has\b/g, "I have")
+        .replace(/\bYuriy holds\b/g, "I hold")
+        .replace(/\bYuriy works\b/g, "I work")
+        .replace(/\bYuriy worked\b/g, "I worked")
+        .replace(/\bYuriy programs\b/g, "I program")
+        .replace(/\bYuriy uses\b/g, "I use")
+        .replace(/\bYuriy completed\b/g, "I completed")
+        .replace(/\bYuriy maintained\b/g, "I maintained")
+        .replace(/\bYuriy developed\b/g, "I developed")
+        .replace(/\bYuriy spent\b/g, "I spent")
+        .replace(/\bYuriy maintains\b/g, "I maintain")
+        .replace(/\bYuriy combines\b/g, "I combine")
+        .replace(/\bYuriy participates\b/g, "I participate")
+        .replace(/\bYuriy acts\b/g, "I act")
+        .replace(/\bYuriy spearheaded\b/g, "I spearheaded")
+        .replace(/\bYuriy engineered\b/g, "I engineered")
+        .replace(/\bYuriy architects\b/g, "I architect")
+        .replace(/\bYuriy's quant work\b/g, "My quant work")
+        .replace(/\bYuriy's company\b/g, "my company")
+        .replace(/\bYuriy's\b/g, "my")
+        .replace(/\bYuriy\b/g, "I")
+        .replace(/\bhe is\b/g, "I am")
+        .replace(/\bhe's\b/g, "I'm")
+        .replace(/\bHe is\b/g, "I am")
+        .replace(/\bHe's\b/g, "I'm")
+        .replace(/\bHe\b/g, "I")
+        .replace(/\bhe\b/g, "I")
+        .replace(/\bhis\b/g, "my")
+        .replace(/\bHis\b/g, "My")
+        .replace(/\bhim\b/g, "me")
+        .replace(/\bI is\b/g, "I am")
+        .replace(/\bI was based\b/g, "I'm based");
+
+    let answer = opener + toFirstPerson(top.text);
+    const sources = [top.topic + (top.date ? " · " + top.date : "")];
+
+    if (useSecondary) {
+      answer += "\n\nMore context: " + toFirstPerson(hits[1].text);
+      sources.push(hits[1].topic + (hits[1].date ? " · " + hits[1].date : ""));
+    }
+
+    const followups = FOLLOWUPS[top.id] || FOLLOWUPS_DEFAULT;
+    return { text: answer, sources, followups };
+  }
+
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async function streamBotMsg(fullText, sources, followups) {
+    if (!hasMessages) {
+      greetingEl.classList.add("compact");
+      threadEl.classList.add("active");
+      stageEl.style.justifyContent = "flex-start";
+      hasMessages = true;
+    }
+
+    const wrap = document.createElement("div");
+    wrap.className = "msg bot";
+
+    const avatar = document.createElement("div");
+    avatar.className = "msg-avatar";
+    avatar.textContent = "YD";
+    wrap.appendChild(avatar);
+
+    const content = document.createElement("div");
+    content.className = "msg-content";
+
+    const name = document.createElement("div");
+    name.className = "msg-name";
+    name.textContent = "Agent Yuriy";
+    content.appendChild(name);
+
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
+
+    const textSpan = document.createElement("span");
+    bubble.appendChild(textSpan);
+
+    const caret = document.createElement("span");
+    caret.className = "caret";
+    bubble.appendChild(caret);
+
+    content.appendChild(bubble);
+    wrap.appendChild(content);
+    threadEl.appendChild(wrap);
+
+    // Tokenize on whitespace but preserve the whitespace so reflow looks
+    // natural. Stream 1-3 tokens per tick with small jitter so it doesn't
+    // feel mechanical.
+    const tokens = fullText.match(/\s+|\S+/g) || [];
+    let i = 0;
+    while (i < tokens.length) {
+      const chunkSize = 1 + Math.floor(Math.random() * 2);
+      const chunk = tokens.slice(i, i + chunkSize).join("");
+      textSpan.textContent += chunk;
+      i += chunkSize;
+
+      // Pause longer at punctuation boundaries — feels like Claude's cadence.
+      const lastChar = chunk.trim().slice(-1);
+      const baseDelay = 22 + Math.random() * 18;
+      const delay = ".!?".includes(lastChar) ? baseDelay + 90
+                  : ",;:".includes(lastChar) ? baseDelay + 40
+                  : baseDelay;
+
+      stageEl.scrollTop = stageEl.scrollHeight;
+      await sleep(delay);
+    }
+
+    caret.remove();
+
+    if (sources && sources.length) {
+      const srcWrap = document.createElement("div");
+      srcWrap.className = "msg-sources";
+      sources.forEach(s => {
+        const pill = document.createElement("span");
+        pill.className = "src-pill";
+        pill.textContent = s;
+        srcWrap.appendChild(pill);
+      });
+      content.appendChild(srcWrap);
+    }
+
+    if (followups && followups.length) {
+      const fuWrap = document.createElement("div");
+      fuWrap.className = "followups";
+      followups.forEach(q => {
+        const btn = document.createElement("button");
+        btn.className = "followup-chip";
+        btn.textContent = q;
+        btn.addEventListener("click", () => ask(q));
+        fuWrap.appendChild(btn);
+      });
+      content.appendChild(fuWrap);
+    }
+
+    stageEl.scrollTop = stageEl.scrollHeight;
+  }
+
+  async function ask(q) {
+    inputEl.value = "";
+    autosize();
+    addMsg(q, "user");
+    const typing = addMsg("__typing__", "bot");
+    try {
+      const qVec = await embedQuery(q);
+      const hits = retrieve(qVec, 4);
+      const { text, sources, followups } = synthesize(q, hits);
+      // Brief beat so the typing dots register before the stream begins.
+      await sleep(220);
+      typing.remove();
+      await streamBotMsg(text, sources, followups);
+    } catch (e) {
+      typing.remove();
+      addMsg("Something broke on my side. Try a different phrasing?", "bot");
+      console.error(e);
+    }
+  }
+
+  function autosize() {
+    inputEl.style.height = "auto";
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + "px";
+  }
+
+  inputEl.addEventListener("input", autosize);
+  inputEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      formEl.requestSubmit();
+    }
+  });
+
+  formEl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = inputEl.value.trim();
+    if (!q) return;
+    ask(q);
+  });
+
+  chipsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip");
+    if (!btn) return;
+    ask(btn.dataset.q);
+  });
+
+  inputEl.disabled = false;
+  setStatus("Ready · lite mode", true);
+
+  try {
+    setStatus("Loading semantic model…", false);
+    const { pipeline, env } = await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2");
+    env.allowLocalModels = false;
+    embedder = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
+    setStatus("Embedding knowledge base…", false);
+    kbEmbeddings = [];
+    for (const item of KB) {
+      const out = await embedder(item.topic + ". " + item.text, { pooling: "mean", normalize: true });
+      kbEmbeddings.push(Array.from(out.data));
+    }
+    setStatus("Ready · semantic mode", true);
+  } catch (err) {
+    console.warn("Semantic model failed, staying in lite mode:", err);
+    setStatus("Ready · lite mode", true);
+  }
+</script>
+
+</body>
+</html>
